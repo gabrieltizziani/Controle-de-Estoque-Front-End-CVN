@@ -1,0 +1,43 @@
+.sidebar {
+  height: 100vh;
+  width: 290px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: #39628e;
+  padding-top: 20px;
+}
+
+.sidebar h2 {
+  color: white;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  padding: 10px;
+  text-align: left;
+  font-size: 18px;
+  font-family: "Poppins", sans-serif;
+}
+
+.sidebar ul li a {
+  color: white;
+  text-decoration: none;
+  display: flex; /* Faz ícone + texto ficarem lado a lado */
+  align-items: center; /* Alinha verticalmente */
+  gap: 5px; /* Espaço entre ícone e texto */
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.sidebar ul li a:hover {
+  background-color: #4476ac;
+}
+

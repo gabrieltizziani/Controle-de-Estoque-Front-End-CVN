@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Phudu:wght@500;700&display=swap');
+
+
+.t-inicial{
+  display: flex;
+  justify-content: center;
+  font-size: 50px;
+  font-weight: 900;
+  margin: 0;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.dashboard-resumo {
+  display: flex;
+  gap: 50px;
+  padding: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.card {
+  width: 190px;
+  height: 140px; /* aumentei um pouco a altura */
+  border-radius: 10px;
+  color: black;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.card p {
+  margin: 5px 0 0;
+  font-size: 20px;
+}
+
+.card-produtos {
+  background: linear-gradient(135deg, #3b82f6, #2563eb); /* Azul */
+}
+
+.card-funcionarios {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7); /* Azul claro */
+}
+
+.card-fornecedores {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b); /* Amarelo dourado */
+  color: #222; /* Melhor contraste */
+}
+
+.card-entradas {
+  background: linear-gradient(135deg, #22c55e, #16a34a); /* Verde */
+}
+
+.card-saidas {
+  background: linear-gradient(135deg, #ef4444, #dc2626); /* Vermelho */
+}
+
+.dashboard-grafico-resumo {
+  display: flex;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.grafico-container {
+  flex: 3;
+  height: 400px;
+}
+
+.resumo-card {
+  flex: 1;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.resumo-card h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+
+.resumo-card p {
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+.select-relatorio{
+  border: none;
+
+}
+
+
+@media (max-width: 1024px) {
+  .dashboard-resumo {
+    gap: 15px;
+    justify-content: center;
+  }
+  .card {
+    width: 160px;
+    height: 120px;
+  }
+  .card h3 { font-size: 18px; }
+  .card p { font-size: 18px; }
+  .grafico-container { height: 400px; }
+}
+
+@media (max-width: 768px) {
+  .dashboard-resumo {
+    flex-direction: column;
+    align-items: center;
+  }
+  .card { width: 80%; max-width: 300px; }
+  .t-inicial { font-size: 36px; }
+  .grafico-container { width: 95%; height: 350px; margin: 0 auto; }
+  .select-relatorio { width: 100%; margin-top: 10px; }
+}
+
+@media (max-width: 480px) {
+  .t-inicial { font-size: 28px; }
+  .card { height: 110px; font-size: 14px; }
+  .card-icon { font-size: 24px; }
+  .grafico-container { height: 300px; }
+}

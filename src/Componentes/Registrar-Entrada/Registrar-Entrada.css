@@ -1,0 +1,141 @@
+@import url("https://fonts.googleapis.com/css2?family=Phudu:wght@500;700&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap");
+
+#registrar-entrada {
+    background-color: #ececec;
+    margin-left: 30px;
+    padding: 10px;
+    min-height: 100vh;
+    justify-content: space-between;
+}
+
+.sub-titulo,
+.formulario,
+.tabela-entradas,
+.btn-azul,
+.btn-verde,
+.btn-vermelho {
+    font-family: "Poppins", sans-serif;
+}
+
+.sub-titulo {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.topo-produto{
+    margin-bottom: 25px;
+}
+
+.linha-horizontal {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.grupo-input.dataEntrada,
+.grupo-input.produto,
+.grupo-input.fornecedor,
+.grupo-input.quantidade,
+.grupo-input.tipo,
+.grupo-input.nota {
+    width: calc(20% - 0px);
+    min-width: 250px;
+
+}
+
+.grupo-input {
+  display: flex;
+  flex-direction: column;
+  width: 250px; 
+}
+
+
+
+.grupo-input input,
+.grupo-input select {
+  height: 38px; /* aumenta um pouco para melhor consistência */
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  width: 250px;
+  box-sizing: border-box;
+  background-color: white;
+}
+
+
+
+.input-container {
+    position: relative;
+    display: inline-block;
+}
+
+
+.botoes {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.btn-verde {
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-vermelho {
+    background-color: #c0392b;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+
+
+
+.tabela-entradas {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.tabela-entradas th,
+.tabela-entradas td {
+    border: 1px solid black;
+    padding: 12px;
+    text-align: left;
+}
+
+.icon {
+    margin-right: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.paginacao {
+    margin-top: 20px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+

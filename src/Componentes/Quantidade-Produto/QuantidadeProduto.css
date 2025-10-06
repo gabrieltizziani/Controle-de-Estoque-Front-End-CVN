@@ -1,0 +1,80 @@
+#quantidade-produto {
+  max-width: 800px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.erro {
+  color: red;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.filtro {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.filtro input {
+  padding: 8px 12px;
+  width: 60%;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.tabela-quantidades {
+  width: 100%;
+  border-collapse: collapse;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  margin-top: 30px;
+}
+
+.tabela-quantidades th,
+.tabela-quantidades td {
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+}
+
+.tabela-quantidades th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+
+.tabela-quantidades tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+/* Alinhamentos */
+.tabela-quantidades td:nth-child(1) {
+  text-align: left; /* Produto */
+}
+
+.tabela-quantidades td:nth-child(2) {
+  text-align: center; /* Quantidade */
+}
+
+.tabela-quantidades td:nth-child(3) {
+  text-align: right; /* Valor total */
+  font-weight: 600;
+}
+
+/* Linha para soma total */
+.tabela-quantidades tfoot td {
+  font-weight: bold;
+  border-top: 2px solid #333;
+  background-color: #f9f9f9;
+  padding-top: 15px;
+  text-align: right;
+}
+.tabela-quantidades tfoot td:first-child {
+  text-align: left;
+}
+
+.linha-pesquisa input {
+  width: 90%;
+  padding: 5px 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}

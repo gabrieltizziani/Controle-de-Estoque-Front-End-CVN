@@ -1,0 +1,63 @@
+#produtos-criticos {
+  max-width: 900px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.erro {
+  color: red;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.sem-dados {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: bold;
+  color: green;
+}
+
+.tabela-criticos {
+  width: 100%;
+  border-collapse: collapse;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  margin-top: 30px;
+}
+
+.tabela-criticos th,
+.tabela-criticos td {
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+}
+
+.tabela-criticos th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+
+.tabela-criticos tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+/* Alinhamentos */
+.tabela-criticos td:nth-child(1) {
+  text-align: left;
+}
+
+.tabela-criticos td:nth-child(2),
+.tabela-criticos td:nth-child(3),
+.tabela-criticos td:nth-child(4) {
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Estilo apenas na célula de status */
+.tabela-criticos td.urgente {
+  background-color: #ffe5e5; /* Vermelho claro */
+  color: #c62828;
+}
+
+.tabela-criticos td.alerta {
+  background-color: #fff8e1; /* Amarelo claro */
+  color: #ff8f00;
+}

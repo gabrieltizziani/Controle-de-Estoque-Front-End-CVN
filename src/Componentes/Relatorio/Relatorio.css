@@ -1,0 +1,117 @@
+.relatorio-container {
+    padding: 20px;
+    max-width: 1000px;
+    margin: auto;
+
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 500;
+    color: #333;
+    margin-top: 20px;
+}
+
+.filtros input,
+.filtros select {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 200px;
+    background-color: #fff;
+    transition: border 0.2s ease;
+}
+
+.filtros input:focus,
+.filtros select:focus {
+    border-color: #4caf50;
+    outline: none;
+}
+
+.btn-relatorio {
+    padding: 10px 20px;
+    background-color: #4caf50;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    align-self: flex-end;
+    transition: background-color 0.3s ease;
+}
+
+.btn-relatorio:hover {
+    background-color: #45a049;
+}
+
+.resultado-relatorio {
+    margin-top: 20px;
+}
+
+.resultado-relatorio table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin-top: 30px;
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.resultado-relatorio th,
+.resultado-relatorio td {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+}
+
+.resultado-relatorio th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+}
+
+.resultado-relatorio tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.resultado-relatorio td:nth-child(1),
+.resultado-relatorio td:nth-child(2),
+.resultado-relatorio td:nth-child(3) {
+    text-align: left;
+}
+
+.resultado-relatorio td:nth-child(4) {
+    text-align: center;
+}
+
+.resultado-relatorio td:nth-child(5) {
+    text-align: right;
+    font-weight: 600;
+}
+
+/* Soma final */
+.resultado-relatorio h3 {
+    text-align: right;
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    border-top: 2px solid #333;
+    padding-top: 10px;
+}
+
+
+.erro-relatorio {
+    color: red;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 10px;
+}
