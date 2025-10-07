@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "./GerenciarFuncionario.css";
-import { FaSearch, FaTrashAlt, FaEdit } from "react-icons/fa";
+import { FaTrashAlt, FaEdit } from "react-icons/fa";
 import api from "../Login/axiosInstance";
 import ModalFuncionario from "./ModalFuncionario";
 import Modal from "../Modal/Modal";
@@ -25,23 +25,54 @@ const GerenciarFuncionario = () => {
   const [modalExclusaoAberto, setModalExclusaoAberto] = useState(false);
   const [funcionarioParaExcluir, setFuncionarioParaExcluir] = useState(null);
 
+  // Função para exibir modal de confirmação
   const exibirModal = (titulo, mensagem) => {
     setModalTitulo(titulo);
     setModalMensagem(mensagem);
     setModalConfirmacaoAberta(true);
   };
 
+  // Confirmação antes de excluir funcionário
   const confirmarExclusao = (id) => {
     setFuncionarioParaExcluir(id);
     setModalExclusaoAberto(true);
   };
 
+  // 🔹 Função de pesquisa (memoizada)
+  const pesquisarFuncionario = useCallback(async () => {
+    try {
+      const r = await api.get(
+        `/funcionarios/pesquisar?nomeFuncionario=${termoPesquisa}`
+      );
+      setFuncionarios(r.data);
+      setTotalPaginas(1);
+      setPaginaAtual(0);
+    } catch (e) {
+      console.error(e);
+    }
+  }, [termoPesquisa]);
+
+  // 🔹 Função para carregar funcionários (memoizada)
+  const carregarFuncionarios = useCallback(async (pag) => {
+    try {
+      const r = await api.get(
+        `/funcionarios?page=${pag}&size=10&sort=nomeFuncionario`
+      );
+      setFuncionarios(r.data.content);
+      setTotalPaginas(r.data.page.totalPages);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
+  // 🔹 Atualiza lista ao mudar de página
   useEffect(() => {
     if (!emPesquisa) {
       carregarFuncionarios(paginaAtual);
     }
-  }, [paginaAtual]);
+  }, [paginaAtual, emPesquisa, carregarFuncionarios]);
 
+  // 🔹 Efeito de busca com delay (debounce)
   useEffect(() => {
     const delay = setTimeout(() => {
       if (termoPesquisa.trim()) {
@@ -53,33 +84,9 @@ const GerenciarFuncionario = () => {
       }
     }, 500);
     return () => clearTimeout(delay);
-  }, [termoPesquisa]);
+  }, [termoPesquisa, paginaAtual, pesquisarFuncionario, carregarFuncionarios]);
 
-  const carregarFuncionarios = async (pag) => {
-    try {
-      const r = await api.get(
-        `/funcionarios?page=${pag}&size=10&sort=nomeFuncionario`
-      );
-      setFuncionarios(r.data.content);
-      setTotalPaginas(r.data.page.totalPages);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const pesquisarFuncionario = async () => {
-    try {
-      const r = await api.get(
-        `/funcionarios/pesquisar?nomeFuncionario=${termoPesquisa}`
-      );
-      setFuncionarios(r.data);
-      setTotalPaginas(1); // Apenas 1 página porque é um array simples
-      setPaginaAtual(0);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
+  // 🔹 Salvar funcionário (cadastro ou edição)
   const handleSalvar = async () => {
     try {
       if (modoEdicao) {
@@ -102,6 +109,7 @@ const GerenciarFuncionario = () => {
     }
   };
 
+  // 🔹 Excluir funcionário
   const handleExcluir = async () => {
     try {
       await api.delete(`/funcionarios/${funcionarioParaExcluir}`);
@@ -116,6 +124,7 @@ const GerenciarFuncionario = () => {
     }
   };
 
+  // 🔹 Iniciar modo de edição
   const iniciarEdicao = (f) => {
     setModoEdicao(true);
     setIdEditando(f.id);
@@ -125,6 +134,7 @@ const GerenciarFuncionario = () => {
     setModalCadastroAberto(true);
   };
 
+  // 🔹 Fechar modal de cadastro
   const fecharCadastro = () => {
     setModoEdicao(false);
     setIdEditando(null);
@@ -141,6 +151,7 @@ const GerenciarFuncionario = () => {
       <div className="sub-titulo">
         {modoEdicao ? "Alterar funcionário" : "Cadastrar novo funcionário:"}
       </div>
+
       <button
         className="btn-verde"
         onClick={() => {
@@ -151,6 +162,7 @@ const GerenciarFuncionario = () => {
         {modoEdicao ? "Editar Funcionário" : "Cadastrar Funcionário"}
       </button>
 
+      {/* 🔹 Campo de pesquisa */}
       <div className="area-pesquisa">
         <div className="input-container">
           <input
@@ -160,9 +172,9 @@ const GerenciarFuncionario = () => {
             onChange={(e) => setTermoPesquisa(e.target.value)}
           />
         </div>
-
       </div>
 
+      {/* 🔹 Tabela de funcionários */}
       <table className="tabela-funcionarios">
         <thead>
           <tr>
@@ -190,6 +202,7 @@ const GerenciarFuncionario = () => {
         </tbody>
       </table>
 
+      {/* 🔹 Paginação */}
       <div className="paginacao">
         <button
           onClick={() => setPaginaAtual(paginaAtual - 1)}
@@ -215,6 +228,7 @@ const GerenciarFuncionario = () => {
         </button>
       </div>
 
+      {/* 🔹 Modal de cadastro */}
       <ModalFuncionario
         isOpen={modalCadastroAberto}
         onClose={fecharCadastro}
@@ -228,6 +242,7 @@ const GerenciarFuncionario = () => {
         setCargo={setCargo}
       />
 
+      {/* 🔹 Modal de mensagem */}
       <Modal
         isOpen={modalConfirmacaoAberta}
         title={modalTitulo}
@@ -235,6 +250,7 @@ const GerenciarFuncionario = () => {
         onClose={() => setModalConfirmacaoAberta(false)}
       />
 
+      {/* 🔹 Modal de exclusão */}
       <ModalConfirmacao
         isOpen={modalExclusaoAberto}
         onClose={() => setModalExclusaoAberto(false)}

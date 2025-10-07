@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "./GerenciarFornecedor.css";
-import { FaSearch, FaTrashAlt, FaEdit } from "react-icons/fa";
+import { FaTrashAlt, FaEdit, FaSearch } from "react-icons/fa";
 import api from "../Login/axiosInstance";
 import ModalFornecedor from "./ModalFornecedor";
 import Modal from "../Modal/Modal";
@@ -36,6 +36,28 @@ const GerenciarFornecedor = () => {
     setModalExclusaoAberto(true);
   };
 
+  const carregarFornecedores = async (pag) => {
+    try {
+      const r = await api.get(`/fornecedores?page=${pag}&size=10&sort=nomeFornecedor`);
+      setFornecedores(r.data.content);
+      setTotalPaginas(r.data.page.totalPages);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // ✅ Função memoizada para evitar warnings e loops
+  const pesquisarFornecedor = useCallback(async () => {
+    try {
+      const r = await api.get(`/fornecedores/pesquisar?nomeFornecedor=${termoPesquisa}`);
+      setFornecedores(r.data);
+      setTotalPaginas(1);
+      setPaginaAtual(0);
+    } catch (e) {
+      console.error(e);
+    }
+  }, [termoPesquisa]);
+
   useEffect(() => {
     carregarFornecedores(paginaAtual);
   }, [paginaAtual]);
@@ -47,32 +69,7 @@ const GerenciarFornecedor = () => {
         : carregarFornecedores(paginaAtual);
     }, 500);
     return () => clearTimeout(delay);
-  }, [termoPesquisa, paginaAtual]);
-
-  const carregarFornecedores = async (pag) => {
-    try {
-      const r = await api.get(
-        `/fornecedores?page=${pag}&size=10&sort=nomeFornecedor`
-      );
-      setFornecedores(r.data.content);
-      setTotalPaginas(r.data.page.totalPages);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const pesquisarFornecedor = async () => {
-    try {
-      const r = await api.get(
-        `/fornecedores/pesquisar?nomeFornecedor=${termoPesquisa}`
-      );
-      setFornecedores(r.data);
-      setTotalPaginas(1);
-      setPaginaAtual(0);
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  }, [termoPesquisa, paginaAtual, pesquisarFornecedor]);
 
   const handleSalvar = async () => {
     try {
@@ -155,6 +152,7 @@ const GerenciarFornecedor = () => {
 
       <div className="area-pesquisa">
         <div className="input-container">
+          <FaSearch className="icon-pesquisa" />
           <input
             type="text"
             placeholder="Pesquisar Fornecedor"

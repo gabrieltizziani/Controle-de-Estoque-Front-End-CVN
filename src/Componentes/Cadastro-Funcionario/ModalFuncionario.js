@@ -26,7 +26,7 @@ const ModalFuncionario = ({
         setTelefone("");
       }
     }
-  }, [isOpen]);
+  }, [isOpen, modoEdicao, setNomeFuncionario, setCargo, setTelefone]);
 
   if (!isOpen) return null;
 
@@ -74,11 +74,12 @@ const ModalFuncionario = ({
         />
 
         <label>Cargo: *</label>
-        <select className="select-cargo"
+        <select
+          className="select-cargo"
           value={cargo}
           onChange={(e) => setCargo(e.target.value)}
         >
-        <option value="" disabled hidden>
+          <option value="" disabled hidden>
             Selecione um cargo
           </option>
           <option value="Gerente">Gerente</option>
@@ -86,13 +87,10 @@ const ModalFuncionario = ({
           <option value="Ajudante marceneiro">Ajudante marceneiro</option>
           <option value="Representante">Representante</option>
           <option value="Ajudante">Ajudante</option>
-          <option value="Outro">Outro</option>
         </select>
         {erros.cargo && <p className="erro">{erros.cargo}</p>}
 
-        <span className="info-obrigatorio">
-          * Campos obrigatórios
-        </span>
+        <span className="info-obrigatorio">* Campos obrigatórios</span>
         <div className="modal-botoes">
           <button className="btn-verde" onClick={handleSubmit}>
             {modoEdicao ? "Salvar" : "Cadastrar"}

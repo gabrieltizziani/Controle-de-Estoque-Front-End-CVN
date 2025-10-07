@@ -37,7 +37,7 @@ const GerenciarProduto = () => {
     setModalExclusaoAberto(true);
   };
 
-  const buscarProdutos = async (pagina) => {
+  const buscarProdutos = useCallback(async (pagina) => {
     try {
       const response = await api.get(
         `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&sort=nomeProduto`
@@ -47,7 +47,7 @@ const GerenciarProduto = () => {
     } catch (error) {
       console.error("Erro ao buscar produtos:", error);
     }
-  };
+  }, []);
 
   const pesquisarProduto = useCallback(async () => {
     try {
@@ -62,12 +62,12 @@ const GerenciarProduto = () => {
     }
   }, [termoPesquisa]);
 
-  const aplicarFiltro = async (tipo, pagina = 0) => {
+  const aplicarFiltro = useCallback(async (tipo, pagina = 0) => {
     let url = `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&`;
 
     switch (tipo) {
       case "semFiltro":
-        url = `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&sort=nomeProduto`;
+        url += "sort=nomeProduto";
         break;
       case "precoCrescente":
         url += "ordenarPor=precoProduto&direcao=asc";
@@ -82,7 +82,7 @@ const GerenciarProduto = () => {
         url += "ordenarPor=id&direcao=asc";
         break;
       default:
-        url = `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&sort=nomeProduto`;
+        url += "sort=nomeProduto";
         break;
     }
 
@@ -95,7 +95,7 @@ const GerenciarProduto = () => {
     } catch (error) {
       console.error("Erro ao aplicar filtro:", error);
     }
-  };
+  }, []);
 
   const handleCadastrar = async () => {
     try {
@@ -142,7 +142,9 @@ const GerenciarProduto = () => {
 
   const excluirProduto = async () => {
     try {
-      await api.delete(`https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/${produtoParaExcluir}`);
+      await api.delete(
+        `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/${produtoParaExcluir}`
+      );
       exibirModal("Sucesso", "Produto excluído com sucesso!");
       buscarProdutos(paginaAtual);
     } catch (error) {
@@ -173,10 +175,10 @@ const GerenciarProduto = () => {
     setIdEditando(null);
   };
 
+  // Corrigido: adicionamos 'termoPesquisa' nas dependências
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (termoPesquisa.trim() === "") {
-        // Se não está pesquisando, resetar pagina atual para 0
         setPaginaAtual(0);
         setFiltroAtivo(null);
         buscarProdutos(0);
@@ -186,10 +188,9 @@ const GerenciarProduto = () => {
     }, 500);
 
     return () => clearTimeout(delayDebounce);
-  }, [termoPesquisa, pesquisarProduto]);
+  }, [termoPesquisa, pesquisarProduto, buscarProdutos]);
 
   useEffect(() => {
-    // Evita chamada dupla no useEffect de termoPesquisa
     if (termoPesquisa.trim() === "") {
       if (filtroAtivo && filtroAtivo !== "semFiltro") {
         aplicarFiltro(filtroAtivo, paginaAtual);
@@ -197,10 +198,10 @@ const GerenciarProduto = () => {
         buscarProdutos(paginaAtual);
       }
     }
-  }, [paginaAtual, filtroAtivo]); // Atualiza a listagem quando página ou filtro mudar
+  }, [paginaAtual, filtroAtivo, termoPesquisa, aplicarFiltro, buscarProdutos]);
 
   const mudarPagina = (novaPagina) => {
-    if (termoPesquisa.trim() !== "") return; // Bloqueia paginação na pesquisa
+    if (termoPesquisa.trim() !== "") return;
     if (novaPagina >= 0 && novaPagina < totalPaginas) {
       setPaginaAtual(novaPagina);
     }
@@ -209,10 +210,6 @@ const GerenciarProduto = () => {
   return (
     <div id="gerenciar-produto">
       <h1 className="titulo">Gerenciar Produto</h1>
-
-      <div className="sub-titulo">
-        {modoEdicao ? "Alterar produto" : "Cadastrar novo produto:"}
-      </div>
 
       <div className="topo-produto">
         <button
@@ -241,53 +238,16 @@ const GerenciarProduto = () => {
           <button
             className="btn-filtro"
             onClick={() => setFiltroAberto(!filtroAberto)}
-            aria-haspopup="true"
-            aria-expanded={filtroAberto}
           >
             <FaFilter /> Ordenar <span>▼</span>
           </button>
           {filtroAberto && (
-            <div className="filtro-opcoes" role="menu">
-              <p
-                onClick={() => {
-                  aplicarFiltro("semFiltro");
-                  setFiltroAberto(false);
-                }}
-              >
-                • Nome do produto
-              </p>
-              <p
-                onClick={() => {
-                  aplicarFiltro("precoCrescente");
-                  setFiltroAberto(false);
-                }}
-              >
-                • Preço Crescente
-              </p>
-              <p
-                onClick={() => {
-                  aplicarFiltro("precoDecrescente");
-                  setFiltroAberto(false);
-                }}
-              >
-                • Preço Decrescente
-              </p>
-              <p
-                onClick={() => {
-                  aplicarFiltro("produtoNovo");
-                  setFiltroAberto(false);
-                }}
-              >
-                • Produtos Novos
-              </p>
-              <p
-                onClick={() => {
-                  aplicarFiltro("produtoAntigo");
-                  setFiltroAberto(false);
-                }}
-              >
-                • Produtos Antigos
-              </p>
+            <div className="filtro-opcoes">
+              <p onClick={() => aplicarFiltro("semFiltro")}>• Nome do produto</p>
+              <p onClick={() => aplicarFiltro("precoCrescente")}>• Preço Crescente</p>
+              <p onClick={() => aplicarFiltro("precoDecrescente")}>• Preço Decrescente</p>
+              <p onClick={() => aplicarFiltro("produtoNovo")}>• Produtos Novos</p>
+              <p onClick={() => aplicarFiltro("produtoAntigo")}>• Produtos Antigos</p>
             </div>
           )}
         </div>
@@ -296,10 +256,10 @@ const GerenciarProduto = () => {
       <table className="tabela-produtos">
         <thead>
           <tr>
-            <th>Nome do Produto</th>
+            <th>Nome</th>
             <th>Valor</th>
             <th>Categoria</th>
-            <th>Quantidade Mínima no Estoque</th>
+            <th>Qtd. Mínima</th>
             <th>Opções</th>
           </tr>
         </thead>
@@ -311,22 +271,10 @@ const GerenciarProduto = () => {
               <td>{produto.categoria || "-"}</td>
               <td>{produto.quantidadeMinimaProduto}</td>
               <td>
-                <span
-                  className="icon"
-                  onClick={() => confirmarExclusao(produto.id)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Excluir ${produto.nomeProduto}`}
-                >
+                <span onClick={() => confirmarExclusao(produto.id)}>
                   <FaTrashAlt />
                 </span>
-                <span
-                  className="icon"
-                  onClick={() => iniciarEdicao(produto)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Editar ${produto.nomeProduto}`}
-                >
+                <span onClick={() => iniciarEdicao(produto)}>
                   <FaEdit />
                 </span>
               </td>
