@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import "./GerenciarFornecedor.css";
-import { FaTrashAlt, FaEdit, FaSearch } from "react-icons/fa";
+import { FaTrashAlt, FaEdit } from "react-icons/fa"; // 🔹 Removido o FaSearch
 import api from "../Login/axiosInstance";
 import ModalFornecedor from "./ModalFornecedor";
 import Modal from "../Modal/Modal";
@@ -151,15 +151,13 @@ const GerenciarFornecedor = () => {
       </button>
 
       <div className="area-pesquisa">
-        <div className="input-container">
-          <FaSearch className="icon-pesquisa" />
-          <input
-            type="text"
-            placeholder="Pesquisar Fornecedor"
-            value={termoPesquisa}
-            onChange={(e) => setTermoPesquisa(e.target.value)}
-          />
-        </div>
+        <input
+          type="text"
+          className="input-pesquisa"
+          placeholder="Pesquisar Fornecedor..."
+          value={termoPesquisa}
+          onChange={(e) => setTermoPesquisa(e.target.value)}
+        />
       </div>
 
       <table className="tabela-fornecedor">
