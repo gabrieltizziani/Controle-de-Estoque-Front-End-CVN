@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import api from "../Login/axiosInstance";
 import "./QuantidadeProduto.css";
 
@@ -13,7 +15,9 @@ const QuantidadeProduto = () => {
 
   const carregarQuantidades = async () => {
     try {
-      const response = await api.get("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/estoque");
+      const response = await api.get(
+        "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/estoque"
+      );
       setQuantidades(response.data);
     } catch (error) {
       console.error("Erro ao carregar quantidade de produtos:", error);
@@ -30,13 +34,49 @@ const QuantidadeProduto = () => {
     item.nome.toLowerCase().includes(pesquisa.toLowerCase())
   );
 
+  // 📄 Função para gerar o PDF
+  const gerarPDF = () => {
+    const doc = new jsPDF();
+
+    doc.setFontSize(16);
+    doc.text("Relatório de Quantidade de Produtos", 14, 20);
+
+    const tabela = produtosFiltrados.map((item) => [
+      item.nome,
+      item.quantidadeDisponivel.toString(),
+      `R$ ${Number(item.valorTotalEstoque).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+      })}`,
+    ]);
+
+    // ✅ Agora chamamos diretamente a função importada:
+    autoTable(doc, {
+      head: [["Produto", "Quantidade", "Valor Total"]],
+      body: tabela,
+      startY: 30,
+    });
+
+    const yFinal = doc.lastAutoTable.finalY + 10;
+    doc.text(
+      `Total em estoque: R$ ${Number(somaTotal).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+      })}`,
+      14,
+      yFinal
+    );
+
+    doc.save("quantidade_produtos.pdf");
+  };
+
   return (
     <div id="quantidade-produto">
-      <h1 className="titulo">Quantidade de Produtos</h1>
+      <div className="header-quantidade">
+        <h1 className="titulo">Quantidade de Produtos</h1>
+      </div>
 
       {erro && <p className="erro">{erro}</p>}
 
-      <table className="tabela-quantidades">
+      <table className="tabela-quantidades" id="tabela-produtos">
         <thead>
           <tr>
             <th>Nome do Produto</th>
@@ -75,11 +115,19 @@ const QuantidadeProduto = () => {
             <td>Total</td>
             <td></td>
             <td>
-              R$ {Number(somaTotal).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+              R${" "}
+              {Number(somaTotal).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+              })}
             </td>
           </tr>
         </tfoot>
       </table>
+       <div className="botao-pdf-container">
+        <button className="btn-pdf" onClick={gerarPDF}>
+          📄 Baixar PDF
+        </button>
+      </div>
     </div>
   );
 };

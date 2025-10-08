@@ -78,3 +78,24 @@
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
+.botao-pdf-container {
+  display: flex;
+  justify-content: flex-end; /* Alinha o botão à direita */
+  margin-top: 20px;
+}
+
+.btn-pdf {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-pdf:hover {
+  background-color: #0056b3;
+}
