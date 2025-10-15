@@ -31,7 +31,7 @@ const PaginaInicial = () => {
   useEffect(() => {
     const buscarDados = async () => {
       try {
-        // sempre busca os cards resumo
+        
         const [produtos, funcionarios, fornecedores, entradas, saidas] = await Promise.all([
           api.get('https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/quantidade'),
           api.get('https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/funcionarios/quantidade'),
@@ -48,7 +48,7 @@ const PaginaInicial = () => {
           saidas: saidas.data
         });
 
-        // busca os dados do gráfico conforme tipo selecionado
+        
         let relatorio;
         if (tipoRelatorio === "semana") {
           relatorio = await api.get('https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/relatorios/semana');
@@ -112,7 +112,7 @@ const PaginaInicial = () => {
     <div id='pagina-inicial'>
       <h1 className='t-inicial'>Dashboard</h1>
 
-      {/* Cards resumo */}
+      
       <div className="dashboard-resumo">
         <div className="card card-produtos">
           <FaBox className="card-icon" />
@@ -141,7 +141,7 @@ const PaginaInicial = () => {
         </div>
       </div>
 
-      {/* Filtros para gráfico */}
+     
       <div style={{ marginTop: 30, marginBottom: 20, marginLeft: 50 }}>
         <label>Visualizar por: </label>
         <select className='select-relatorio' value={tipoRelatorio} onChange={(e) => setTipoRelatorio(e.target.value)}>
@@ -160,7 +160,7 @@ const PaginaInicial = () => {
         )}
       </div>
 
-      {/* Gráfico */}
+      
       <div style={{ width: '100%', height: 500 }}>
         <ResponsiveContainer>
           <BarChart data={graficoData}>

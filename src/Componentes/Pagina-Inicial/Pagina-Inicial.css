@@ -13,7 +13,7 @@
 
 .dashboard-resumo {
   display: flex;
-  gap: 40px;
+  gap: 50px;
   padding: 20px;
   justify-content: center;
   flex-wrap: wrap;
@@ -21,7 +21,7 @@
 
 .card {
   width: 190px;
-  height: 140px; /* aumentei um pouco a altura */
+  height: 140px; 
   border-radius: 10px;
   color: black;
   font-family: 'Poppins', sans-serif;
@@ -54,24 +54,24 @@
 }
 
 .card-produtos {
-  background: linear-gradient(135deg, #3b82f6, #2563eb); /* Azul */
+  background: linear-gradient(135deg, #3b82f6, #2563eb); 
 }
 
 .card-funcionarios {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7); /* Azul claro */
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
 }
 
 .card-fornecedores {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b); /* Amarelo dourado */
-  color: #222; /* Melhor contraste */
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #222; 
 }
 
 .card-entradas {
-  background: linear-gradient(135deg, #22c55e, #16a34a); /* Verde */
+  background: linear-gradient(135deg, #22c55e, #16a34a);
 }
 
 .card-saidas {
-  background: linear-gradient(135deg, #ef4444, #dc2626); /* Vermelho */
+  background: linear-gradient(135deg, #ef4444, #dc2626); 
 }
 
 .dashboard-grafico-resumo {
