@@ -19,23 +19,11 @@
   font-family: "Poppins", sans-serif;
 }
 
-.sub-titulo {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
 .formulario {
   display: flex;
   flex-direction: column;
   gap: 15px;
   margin-bottom: 25px;
-}
-
-.linha-horizontal {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
 }
 
 .grupo-input {
@@ -59,8 +47,6 @@
   width: 250px;
 }
 
-
-
 .input-container {
   position: relative;
   display: inline-block;
@@ -83,32 +69,10 @@
   width: 250px;
 }
 
-
-
 .botoes {
   display: flex;
   gap: 15px;
   margin-top: 10px;
-}
-
-.btn-verde {
-  background-color: #28a745;
-  color: white;
-  font-weight: bold;
-  border: none;
-  padding: 10px 25px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.btn-vermelho {
-  background-color: #c0392b;
-  color: white;
-  font-weight: bold;
-  border: none;
-  padding: 10px 25px;
-  border-radius: 5px;
-  cursor: pointer;
 }
 
 .area-pesquisa {

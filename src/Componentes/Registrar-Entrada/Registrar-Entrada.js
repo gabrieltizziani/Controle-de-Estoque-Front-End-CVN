@@ -186,7 +186,7 @@ const RegistrarEntrada = () => {
       <h1 className="titulo">Registrar Entrada</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar entrada" : "Registrar nova entrada: "}
+        {modoEdicao ? "Alterar entrada: " : "Registrar nova entrada: "}
       </div>
 
       <div className="topo-produto">

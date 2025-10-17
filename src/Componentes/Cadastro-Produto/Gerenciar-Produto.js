@@ -43,8 +43,15 @@ const GerenciarProduto = () => {
         `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&sort=nomeProduto`
       );
       setProdutos(response.data.content);
-      setTotalPaginas(response.data.totalPages ?? response.data.page?.totalPages ?? 0);
+      setTotalPaginas(
+        response.data.totalPages ?? response.data.page?.totalPages ?? 0
+      );
     } catch (error) {
+      const erroMsg =
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao buscar produtos.";
+      exibirModal("Erro", erroMsg);
       console.error("Erro ao buscar produtos:", error);
     }
   }, []);
@@ -58,6 +65,11 @@ const GerenciarProduto = () => {
       setTotalPaginas(1);
       setPaginaAtual(0);
     } catch (error) {
+      const erroMsg =
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao pesquisar produto.";
+      exibirModal("Erro", erroMsg);
       console.error("Erro ao pesquisar produto:", error);
     }
   }, [termoPesquisa]);
@@ -89,28 +101,42 @@ const GerenciarProduto = () => {
     try {
       const response = await api.get(url);
       setProdutos(response.data.content);
-      setTotalPaginas(response.data.totalPages || response.data.page?.totalPages || 0);
+      setTotalPaginas(
+        response.data.totalPages || response.data.page?.totalPages || 0
+      );
       setPaginaAtual(pagina);
       setFiltroAtivo(tipo);
     } catch (error) {
+      const erroMsg =
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao aplicar filtro.";
+      exibirModal("Erro", erroMsg);
       console.error("Erro ao aplicar filtro:", error);
     }
   }, []);
 
   const handleCadastrar = async () => {
     try {
-      await api.post("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos", {
-        nomeProduto,
-        precoProduto: parseFloat(valor.replace(",", ".")),
-        categoria,
-        quantidadeMinimaProduto: parseFloat(quantidadeMinimaProduto.replace(",", ".")),
-      });
+      await api.post(
+        "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos",
+        {
+          nomeProduto,
+          precoProduto: parseFloat(valor.replace(",", ".")),
+          categoria,
+          quantidadeMinimaProduto: parseFloat(
+            quantidadeMinimaProduto.replace(",", ".")
+          ),
+        }
+      );
       exibirModal("Sucesso", "Produto cadastrado com sucesso!");
       cancelar();
       buscarProdutos(paginaAtual);
     } catch (error) {
       const erroMsg =
-        error.response?.data?.message || "Erro ao cadastrar produto. Verifique os campos obrigatórios!";
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao cadastrar produto. Verifique os campos obrigatórios!";
       exibirModal("Erro", erroMsg);
       console.error(error);
     } finally {
@@ -120,19 +146,26 @@ const GerenciarProduto = () => {
 
   const handleEditar = async () => {
     try {
-      await api.put("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos", {
-        id: idEditando,
-        nomeProduto,
-        precoProduto: parseFloat(valor.replace(",", ".")),
-        categoria,
-        quantidadeMinimaProduto: parseFloat(quantidadeMinimaProduto.replace(",", ".")),
-      });
+      await api.put(
+        "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos",
+        {
+          id: idEditando,
+          nomeProduto,
+          precoProduto: parseFloat(valor.replace(",", ".")),
+          categoria,
+          quantidadeMinimaProduto: parseFloat(
+            quantidadeMinimaProduto.replace(",", ".")
+          ),
+        }
+      );
       exibirModal("Sucesso", "Produto editado com sucesso!");
       cancelar();
       buscarProdutos(paginaAtual);
     } catch (error) {
       const erroMsg =
-        error.response?.data?.message || "Erro ao editar produto. Verifique os dados!";
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao editar produto. Verifique os dados!";
       exibirModal("Erro", erroMsg);
       console.error(error);
     } finally {
@@ -148,7 +181,11 @@ const GerenciarProduto = () => {
       exibirModal("Sucesso", "Produto excluído com sucesso!");
       buscarProdutos(paginaAtual);
     } catch (error) {
-      exibirModal("Erro", "Erro ao excluir produto.");
+      const erroMsg =
+        error.response?.data?.mensagem ||
+        error.response?.data?.message ||
+        "Erro ao excluir produto.";
+      exibirModal("Erro", erroMsg);
       console.error(error);
     } finally {
       setModalExclusaoAberto(false);
@@ -162,7 +199,9 @@ const GerenciarProduto = () => {
     setNomeProduto(produto.nomeProduto);
     setCategoria(produto.categoria);
     setValor(produto.precoProduto.toString().replace(".", ","));
-    setQuantidadeMinimaProduto(produto.quantidadeMinimaProduto.toString().replace(".", ","));
+    setQuantidadeMinimaProduto(
+      produto.quantidadeMinimaProduto.toString().replace(".", ",")
+    );
     setModalCadastroAberto(true);
   };
 
@@ -175,7 +214,6 @@ const GerenciarProduto = () => {
     setIdEditando(null);
   };
 
-  // Corrigido: adicionamos 'termoPesquisa' nas dependências
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (termoPesquisa.trim() === "") {
@@ -211,6 +249,10 @@ const GerenciarProduto = () => {
     <div id="gerenciar-produto">
       <h1 className="titulo">Gerenciar Produto</h1>
 
+      <div className="sub-titulo">
+        {modoEdicao ? "Alterar produto:" : "Cadastrar novo produto:"}
+      </div>
+
       <div className="topo-produto">
         <button
           className="btn-verde"
@@ -243,11 +285,21 @@ const GerenciarProduto = () => {
           </button>
           {filtroAberto && (
             <div className="filtro-opcoes">
-              <p onClick={() => aplicarFiltro("semFiltro")}>• Nome do produto</p>
-              <p onClick={() => aplicarFiltro("precoCrescente")}>• Preço Crescente</p>
-              <p onClick={() => aplicarFiltro("precoDecrescente")}>• Preço Decrescente</p>
-              <p onClick={() => aplicarFiltro("produtoNovo")}>• Produtos Novos</p>
-              <p onClick={() => aplicarFiltro("produtoAntigo")}>• Produtos Antigos</p>
+              <p onClick={() => aplicarFiltro("semFiltro")}>
+                • Nome do produto
+              </p>
+              <p onClick={() => aplicarFiltro("precoCrescente")}>
+                • Preço Crescente
+              </p>
+              <p onClick={() => aplicarFiltro("precoDecrescente")}>
+                • Preço Decrescente
+              </p>
+              <p onClick={() => aplicarFiltro("produtoNovo")}>
+                • Produtos Novos
+              </p>
+              <p onClick={() => aplicarFiltro("produtoAntigo")}>
+                • Produtos Antigos
+              </p>
             </div>
           )}
         </div>
@@ -271,12 +323,11 @@ const GerenciarProduto = () => {
               <td>{produto.categoria || "-"}</td>
               <td>{produto.quantidadeMinimaProduto}</td>
               <td>
-                <span onClick={() => confirmarExclusao(produto.id)}>
-                  <FaTrashAlt />
-                </span>
-                <span onClick={() => iniciarEdicao(produto)}>
-                  <FaEdit />
-                </span>
+                <FaEdit className="icon" onClick={() => iniciarEdicao(produto)} />
+                <FaTrashAlt
+                  className="icon"
+                  onClick={() => confirmarExclusao(produto.id)}
+                />
               </td>
             </tr>
           ))}
@@ -302,7 +353,9 @@ const GerenciarProduto = () => {
         ))}
         <button
           onClick={() => mudarPagina(paginaAtual + 1)}
-          disabled={paginaAtual === totalPaginas - 1 || termoPesquisa.trim() !== ""}
+          disabled={
+            paginaAtual === totalPaginas - 1 || termoPesquisa.trim() !== ""
+          }
         >
           »
         </button>

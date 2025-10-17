@@ -138,7 +138,7 @@ const GerenciarFornecedor = () => {
       <h1 className="titulo">Gerenciar Fornecedor</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar fornecedor" : "Cadastrar novo fornecedor:"}
+        {modoEdicao ? "Alterar fornecedor: " : "Cadastrar novo fornecedor:"}
       </div>
       <button
         className="btn-verde"
@@ -151,13 +151,14 @@ const GerenciarFornecedor = () => {
       </button>
 
       <div className="area-pesquisa">
-        <input
-          type="text"
-          className="input-pesquisa"
-          placeholder="Pesquisar Fornecedor..."
-          value={termoPesquisa}
-          onChange={(e) => setTermoPesquisa(e.target.value)}
-        />
+        <div className="input-container">
+          <input
+            type="text"
+            placeholder="Pesquisar Fornecedor"
+            value={termoPesquisa}
+            onChange={(e) => setTermoPesquisa(e.target.value)}
+          />
+        </div>
       </div>
 
       <table className="tabela-fornecedor">

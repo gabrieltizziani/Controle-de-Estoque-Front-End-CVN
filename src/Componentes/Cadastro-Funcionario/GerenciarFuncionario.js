@@ -25,20 +25,17 @@ const GerenciarFuncionario = () => {
   const [modalExclusaoAberto, setModalExclusaoAberto] = useState(false);
   const [funcionarioParaExcluir, setFuncionarioParaExcluir] = useState(null);
 
-  // Função para exibir modal de confirmação
   const exibirModal = (titulo, mensagem) => {
     setModalTitulo(titulo);
     setModalMensagem(mensagem);
     setModalConfirmacaoAberta(true);
   };
 
-  // Confirmação antes de excluir funcionário
   const confirmarExclusao = (id) => {
     setFuncionarioParaExcluir(id);
     setModalExclusaoAberto(true);
   };
 
-  // 🔹 Função de pesquisa (memoizada)
   const pesquisarFuncionario = useCallback(async () => {
     try {
       const r = await api.get(
@@ -52,7 +49,6 @@ const GerenciarFuncionario = () => {
     }
   }, [termoPesquisa]);
 
-  // 🔹 Função para carregar funcionários (memoizada)
   const carregarFuncionarios = useCallback(async (pag) => {
     try {
       const r = await api.get(
@@ -65,14 +61,12 @@ const GerenciarFuncionario = () => {
     }
   }, []);
 
-  // 🔹 Atualiza lista ao mudar de página
   useEffect(() => {
     if (!emPesquisa) {
       carregarFuncionarios(paginaAtual);
     }
   }, [paginaAtual, emPesquisa, carregarFuncionarios]);
 
-  // 🔹 Efeito de busca com delay (debounce)
   useEffect(() => {
     const delay = setTimeout(() => {
       if (termoPesquisa.trim()) {
@@ -86,7 +80,6 @@ const GerenciarFuncionario = () => {
     return () => clearTimeout(delay);
   }, [termoPesquisa, paginaAtual, pesquisarFuncionario, carregarFuncionarios]);
 
-  // 🔹 Salvar funcionário (cadastro ou edição)
   const handleSalvar = async () => {
     try {
       if (modoEdicao) {
@@ -109,7 +102,6 @@ const GerenciarFuncionario = () => {
     }
   };
 
-  // 🔹 Excluir funcionário
   const handleExcluir = async () => {
     try {
       await api.delete(`/funcionarios/${funcionarioParaExcluir}`);
@@ -124,7 +116,6 @@ const GerenciarFuncionario = () => {
     }
   };
 
-  // 🔹 Iniciar modo de edição
   const iniciarEdicao = (f) => {
     setModoEdicao(true);
     setIdEditando(f.id);
@@ -134,7 +125,6 @@ const GerenciarFuncionario = () => {
     setModalCadastroAberto(true);
   };
 
-  // 🔹 Fechar modal de cadastro
   const fecharCadastro = () => {
     setModoEdicao(false);
     setIdEditando(null);
@@ -149,7 +139,7 @@ const GerenciarFuncionario = () => {
       <h1 className="titulo">Gerenciar Funcionário</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar funcionário" : "Cadastrar novo funcionário:"}
+        {modoEdicao ? "Alterar funcionário:" : "Cadastrar novo funcionário:"}
       </div>
 
       <button
@@ -162,7 +152,6 @@ const GerenciarFuncionario = () => {
         {modoEdicao ? "Editar Funcionário" : "Cadastrar Funcionário"}
       </button>
 
-      {/* 🔹 Campo de pesquisa */}
       <div className="area-pesquisa">
         <div className="input-container">
           <input
@@ -174,7 +163,6 @@ const GerenciarFuncionario = () => {
         </div>
       </div>
 
-      {/* 🔹 Tabela de funcionários */}
       <table className="tabela-funcionarios">
         <thead>
           <tr>
@@ -202,13 +190,12 @@ const GerenciarFuncionario = () => {
         </tbody>
       </table>
 
-      {/* 🔹 Paginação */}
       <div className="paginacao">
         <button
           onClick={() => setPaginaAtual(paginaAtual - 1)}
           disabled={paginaAtual === 0 || emPesquisa}
         >
-          «
+          
         </button>
         {!emPesquisa &&
           [...Array(totalPaginas)].map((_, i) => (
@@ -228,7 +215,6 @@ const GerenciarFuncionario = () => {
         </button>
       </div>
 
-      {/* 🔹 Modal de cadastro */}
       <ModalFuncionario
         isOpen={modalCadastroAberto}
         onClose={fecharCadastro}
@@ -241,16 +227,12 @@ const GerenciarFuncionario = () => {
         cargo={cargo}
         setCargo={setCargo}
       />
-
-      {/* 🔹 Modal de mensagem */}
       <Modal
         isOpen={modalConfirmacaoAberta}
         title={modalTitulo}
         message={modalMensagem}
         onClose={() => setModalConfirmacaoAberta(false)}
       />
-
-      {/* 🔹 Modal de exclusão */}
       <ModalConfirmacao
         isOpen={modalExclusaoAberto}
         onClose={() => setModalExclusaoAberto(false)}

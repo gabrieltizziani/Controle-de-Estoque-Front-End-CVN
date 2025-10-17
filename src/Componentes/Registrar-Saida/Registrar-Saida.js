@@ -188,7 +188,7 @@ const RegistrarSaida = () => {
 
   return (
     <div id="registrar-saida">
-      <h1 className="titulo-saida">Registrar Saída</h1>
+      <h1 className="titulo-saida">Registrar Saída: </h1>
 
       <p className="sub-tituloSaida">
         {modoEdicao ? "Alterar a saída:" : "Registrar nova saída:"}
