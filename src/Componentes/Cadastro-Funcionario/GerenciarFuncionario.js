@@ -36,7 +36,7 @@ const GerenciarFuncionario = () => {
     setModalExclusaoAberto(true);
   };
 
-  const pesquisarFuncionario = useCallback(async () => {
+    const pesquisarFuncionario = useCallback(async () => {
     try {
       const r = await api.get(
         `/funcionarios/pesquisar?nomeFuncionario=${termoPesquisa}`
@@ -45,27 +45,20 @@ const GerenciarFuncionario = () => {
       setTotalPaginas(1);
       setPaginaAtual(0);
     } catch (e) {
+      const mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Nenhum funcionário encontrado.";
+      exibirModal("Erro", mensagem);
       console.error(e);
     }
   }, [termoPesquisa]);
-
-  const carregarFuncionarios = useCallback(async (pag) => {
-    try {
-      const r = await api.get(
-        `/funcionarios?page=${pag}&size=10&sort=nomeFuncionario`
-      );
-      setFuncionarios(r.data.content);
-      setTotalPaginas(r.data.page.totalPages);
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
 
   useEffect(() => {
     if (!emPesquisa) {
       carregarFuncionarios(paginaAtual);
     }
-  }, [paginaAtual, emPesquisa, carregarFuncionarios]);
+  }, [paginaAtual, emPesquisa]);
 
   useEffect(() => {
     const delay = setTimeout(() => {
@@ -78,7 +71,19 @@ const GerenciarFuncionario = () => {
       }
     }, 500);
     return () => clearTimeout(delay);
-  }, [termoPesquisa, paginaAtual, pesquisarFuncionario, carregarFuncionarios]);
+  }, [termoPesquisa, paginaAtual, pesquisarFuncionario]);
+
+  const carregarFuncionarios = async (pag) => {
+    try {
+      const r = await api.get(
+        `/funcionarios?page=${pag}&size=10&sort=nomeFuncionario`
+      );
+      setFuncionarios(r.data.content);
+      setTotalPaginas(r.data.page.totalPages);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const handleSalvar = async () => {
     try {
@@ -97,7 +102,11 @@ const GerenciarFuncionario = () => {
       fecharCadastro();
       carregarFuncionarios(paginaAtual);
     } catch (e) {
-      exibirModal("Erro", "Falha ao salvar funcionário.");
+      const mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Falha ao salvar funcionário.";
+      exibirModal("Erro", mensagem);
       console.error(e);
     }
   };
@@ -108,7 +117,20 @@ const GerenciarFuncionario = () => {
       exibirModal("Sucesso", "Funcionário excluído com sucesso!");
       carregarFuncionarios(paginaAtual);
     } catch (e) {
-      exibirModal("Erro", "Erro ao excluir funcionário.");
+      let mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Erro ao excluir funcionário.";
+
+      if (
+        mensagem.includes("integridade") ||
+        mensagem.includes("constraint") ||
+        mensagem.includes("foreign")
+      ) {
+        mensagem = "Erro ao excluir funcionário. Verifique se ele está em uso.";
+      }
+
+      exibirModal("Erro", mensagem);
       console.error(e);
     } finally {
       setModalExclusaoAberto(false);
@@ -139,9 +161,8 @@ const GerenciarFuncionario = () => {
       <h1 className="titulo">Gerenciar Funcionário</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar funcionário:" : "Cadastrar novo funcionário:"}
+        {modoEdicao ? "Alterar funcionário" : "Cadastrar novo funcionário:"}
       </div>
-
       <button
         className="btn-verde"
         onClick={() => {
@@ -195,7 +216,7 @@ const GerenciarFuncionario = () => {
           onClick={() => setPaginaAtual(paginaAtual - 1)}
           disabled={paginaAtual === 0 || emPesquisa}
         >
-          
+          «
         </button>
         {!emPesquisa &&
           [...Array(totalPaginas)].map((_, i) => (
@@ -227,12 +248,14 @@ const GerenciarFuncionario = () => {
         cargo={cargo}
         setCargo={setCargo}
       />
+
       <Modal
         isOpen={modalConfirmacaoAberta}
         title={modalTitulo}
         message={modalMensagem}
         onClose={() => setModalConfirmacaoAberta(false)}
       />
+
       <ModalConfirmacao
         isOpen={modalExclusaoAberto}
         onClose={() => setModalExclusaoAberto(false)}

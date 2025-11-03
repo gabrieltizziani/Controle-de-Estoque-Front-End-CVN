@@ -62,8 +62,8 @@ const ModalFornecedor = ({
 
     const fornecedorData = {
       nomeFornecedor,
-      cnpj,     // agora já vem com máscara
-      telefone, // agora já vem com máscara
+      cnpj,     
+      telefone, 
       gmail,
     };
 
@@ -86,12 +86,12 @@ const ModalFornecedor = ({
         <label>CNPJ ou CPF:</label>
         <IMaskInput
           mask={[
-            { mask: "000.000.000-00" }, // CPF
-            { mask: "00.000.000/0000-00" }, // CNPJ
+            { mask: "000.000.000-00" }, 
+            { mask: "00.000.000/0000-00" }, 
           ]}
           value={cnpj}
-          onAccept={(value) => setCnpj(value)} // agora já com máscara
-          lazy={false}   // <<< máscara aparece ao clicar
+          onAccept={(value) => setCnpj(value)} 
+          lazy={false}   
         />
         {erros.cnpj && <p className="erro">{erros.cnpj}</p>}
 
@@ -99,8 +99,8 @@ const ModalFornecedor = ({
         <IMaskInput
           mask="(00) 00000-0000"
           value={telefone}
-          onAccept={(value) => setTelefone(value)} // agora já com máscara
-          lasky={false} // mostra a máscara inteira já no início
+          onAccept={(value) => setTelefone(value)} 
+          lasky={false} 
         />
 
         <label>E-mail:</label>

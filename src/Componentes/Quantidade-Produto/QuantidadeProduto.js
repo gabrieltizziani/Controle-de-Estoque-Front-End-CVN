@@ -34,7 +34,6 @@ const QuantidadeProduto = () => {
     item.nome.toLowerCase().includes(pesquisa.toLowerCase())
   );
 
-  // 📄 Função para gerar o PDF
   const gerarPDF = () => {
     const doc = new jsPDF();
 
@@ -49,7 +48,6 @@ const QuantidadeProduto = () => {
       })}`,
     ]);
 
-    // ✅ Agora chamamos diretamente a função importada:
     autoTable(doc, {
       head: [["Produto", "Quantidade", "Valor Total"]],
       body: tabela,

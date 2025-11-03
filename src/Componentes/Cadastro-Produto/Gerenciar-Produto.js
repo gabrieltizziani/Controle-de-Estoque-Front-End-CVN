@@ -17,14 +17,14 @@ const GerenciarProduto = () => {
   const [modoEdicao, setModoEdicao] = useState(false);
   const [idEditando, setIdEditando] = useState(null);
   const [termoPesquisa, setTermoPesquisa] = useState("");
-  const [filtroAtivo, setFiltroAtivo] = useState(null);
+  const [filtroAtivo, setFiltroAtivo] = useState("semFiltro");
   const [filtroAberto, setFiltroAberto] = useState(false);
-  const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
-  const [modalTitulo, setModalTitulo] = useState("");
-  const [modalMensagem, setModalMensagem] = useState("");
   const [modalConfirmacaoAberta, setModalConfirmacaoAberta] = useState(false);
   const [modalExclusaoAberto, setModalExclusaoAberto] = useState(false);
+  const [modalTitulo, setModalTitulo] = useState("");
+  const [modalMensagem, setModalMensagem] = useState("");
   const [produtoParaExcluir, setProdutoParaExcluir] = useState(null);
+  const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
 
   const exibirModal = (titulo, mensagem) => {
     setModalTitulo(titulo);
@@ -37,105 +37,89 @@ const GerenciarProduto = () => {
     setModalExclusaoAberto(true);
   };
 
-  const buscarProdutos = useCallback(async (pagina) => {
-    try {
-      const response = await api.get(
-        `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&sort=nomeProduto`
-      );
-      setProdutos(response.data.content);
-      setTotalPaginas(
-        response.data.totalPages ?? response.data.page?.totalPages ?? 0
-      );
-    } catch (error) {
-      const erroMsg =
-        error.response?.data?.mensagem ||
-        error.response?.data?.message ||
-        "Erro ao buscar produtos.";
-      exibirModal("Erro", erroMsg);
-      console.error("Erro ao buscar produtos:", error);
-    }
-  }, []);
+  const construirUrl = useCallback(
+    (pagina = 0) => {
+      let url = `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10`;
+
+      switch (filtroAtivo) {
+        case "precoCrescente":
+          url += "&ordenarPor=precoProduto&direcao=asc";
+          break;
+        case "precoDecrescente":
+          url += "&ordenarPor=precoProduto&direcao=desc";
+          break;
+        case "produtoNovo":
+          url += "&ordenarPor=id&direcao=desc";
+          break;
+        case "produtoAntigo":
+          url += "&ordenarPor=id&direcao=asc";
+          break;
+        default:
+          url += "&sort=nomeProduto";
+          break;
+      }
+
+      return url;
+    },
+    [filtroAtivo]
+  );
+
+  const buscarProdutos = useCallback(
+    async (pagina = 0) => {
+      try {
+        const url = construirUrl(pagina);
+        const response = await api.get(url);
+        setProdutos(response.data.content || []);
+        setTotalPaginas(
+          response.data.totalPages ?? response.data.page?.totalPages ?? 0
+        );
+      } catch (error) {
+        console.error("Erro ao buscar produtos:", error);
+      }
+    },
+    [construirUrl]
+  );
 
   const pesquisarProduto = useCallback(async () => {
     try {
-      const response = await api.get(
-        `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/pesquisar?nomeProduto=${termoPesquisa}&sort=nomeProduto`
+      const r = await api.get(
+        `/produtos/pesquisar?nomeProduto=${termoPesquisa}`
       );
-      setProdutos(response.data);
+      setProdutos(r.data);
       setTotalPaginas(1);
       setPaginaAtual(0);
-    } catch (error) {
-      const erroMsg =
-        error.response?.data?.mensagem ||
-        error.response?.data?.message ||
-        "Erro ao pesquisar produto.";
-      exibirModal("Erro", erroMsg);
-      console.error("Erro ao pesquisar produto:", error);
+    } catch (e) {
+      const mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Nenhum produto encontrado.";
+      exibirModal("Erro", mensagem);
+      console.error(e);
     }
   }, [termoPesquisa]);
 
-  const aplicarFiltro = useCallback(async (tipo, pagina = 0) => {
-    let url = `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?page=${pagina}&size=10&`;
-
-    switch (tipo) {
-      case "semFiltro":
-        url += "sort=nomeProduto";
-        break;
-      case "precoCrescente":
-        url += "ordenarPor=precoProduto&direcao=asc";
-        break;
-      case "precoDecrescente":
-        url += "ordenarPor=precoProduto&direcao=desc";
-        break;
-      case "produtoNovo":
-        url += "ordenarPor=id&direcao=desc";
-        break;
-      case "produtoAntigo":
-        url += "ordenarPor=id&direcao=asc";
-        break;
-      default:
-        url += "sort=nomeProduto";
-        break;
-    }
-
-    try {
-      const response = await api.get(url);
-      setProdutos(response.data.content);
-      setTotalPaginas(
-        response.data.totalPages || response.data.page?.totalPages || 0
-      );
-      setPaginaAtual(pagina);
-      setFiltroAtivo(tipo);
-    } catch (error) {
-      const erroMsg =
-        error.response?.data?.mensagem ||
-        error.response?.data?.message ||
-        "Erro ao aplicar filtro.";
-      exibirModal("Erro", erroMsg);
-      console.error("Erro ao aplicar filtro:", error);
-    }
-  }, []);
+  const aplicarFiltro = (tipo) => {
+    setFiltroAtivo(tipo);
+    setPaginaAtual(0);
+    setFiltroAberto(false);
+  };
 
   const handleCadastrar = async () => {
     try {
-      await api.post(
-        "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos",
-        {
-          nomeProduto,
-          precoProduto: parseFloat(valor.replace(",", ".")),
-          categoria,
-          quantidadeMinimaProduto: parseFloat(
-            quantidadeMinimaProduto.replace(",", ".")
-          ),
-        }
-      );
+      await api.post("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos", {
+        nomeProduto,
+        precoProduto: parseFloat(valor.replace(",", ".")),
+        categoria: categoria || null,
+        quantidadeMinimaProduto: parseFloat(
+          quantidadeMinimaProduto.replace(",", ".")
+        ),
+      });
       exibirModal("Sucesso", "Produto cadastrado com sucesso!");
       cancelar();
-      buscarProdutos(paginaAtual);
+      buscarProdutos(0);
     } catch (error) {
       const erroMsg =
         error.response?.data?.mensagem ||
-        error.response?.data?.message ||
         "Erro ao cadastrar produto. Verifique os campos obrigatórios!";
       exibirModal("Erro", erroMsg);
       console.error(error);
@@ -146,25 +130,21 @@ const GerenciarProduto = () => {
 
   const handleEditar = async () => {
     try {
-      await api.put(
-        "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos",
-        {
-          id: idEditando,
-          nomeProduto,
-          precoProduto: parseFloat(valor.replace(",", ".")),
-          categoria,
-          quantidadeMinimaProduto: parseFloat(
-            quantidadeMinimaProduto.replace(",", ".")
-          ),
-        }
-      );
+      await api.put("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos", {
+        id: idEditando,
+        nomeProduto,
+        precoProduto: parseFloat(valor.replace(",", ".")),
+        categoria: categoria || null,
+        quantidadeMinimaProduto: parseFloat(
+          quantidadeMinimaProduto.replace(",", ".")
+        ),
+      });
       exibirModal("Sucesso", "Produto editado com sucesso!");
       cancelar();
       buscarProdutos(paginaAtual);
     } catch (error) {
       const erroMsg =
         error.response?.data?.mensagem ||
-        error.response?.data?.message ||
         "Erro ao editar produto. Verifique os dados!";
       exibirModal("Erro", erroMsg);
       console.error(error);
@@ -175,17 +155,18 @@ const GerenciarProduto = () => {
 
   const excluirProduto = async () => {
     try {
-      await api.delete(
-        `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/${produtoParaExcluir}`
-      );
+      await api.delete(`https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos/${produtoParaExcluir}`);
       exibirModal("Sucesso", "Produto excluído com sucesso!");
-      buscarProdutos(paginaAtual);
+      if (produtos.length === 1 && paginaAtual > 0) {
+        setPaginaAtual(paginaAtual - 1);
+      } else {
+        buscarProdutos(paginaAtual);
+      }
     } catch (error) {
-      const erroMsg =
-        error.response?.data?.mensagem ||
-        error.response?.data?.message ||
-        "Erro ao excluir produto.";
-      exibirModal("Erro", erroMsg);
+      exibirModal(
+        "Erro",
+        "Erro ao excluir produto, verifique se ele está em uso."
+      );
       console.error(error);
     } finally {
       setModalExclusaoAberto(false);
@@ -214,43 +195,58 @@ const GerenciarProduto = () => {
     setIdEditando(null);
   };
 
-  useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (termoPesquisa.trim() === "") {
-        setPaginaAtual(0);
-        setFiltroAtivo(null);
-        buscarProdutos(0);
-      } else {
-        pesquisarProduto();
-      }
-    }, 500);
-
-    return () => clearTimeout(delayDebounce);
-  }, [termoPesquisa, pesquisarProduto, buscarProdutos]);
-
-  useEffect(() => {
-    if (termoPesquisa.trim() === "") {
-      if (filtroAtivo && filtroAtivo !== "semFiltro") {
-        aplicarFiltro(filtroAtivo, paginaAtual);
-      } else {
-        buscarProdutos(paginaAtual);
-      }
-    }
-  }, [paginaAtual, filtroAtivo, termoPesquisa, aplicarFiltro, buscarProdutos]);
-
   const mudarPagina = (novaPagina) => {
-    if (termoPesquisa.trim() !== "") return;
     if (novaPagina >= 0 && novaPagina < totalPaginas) {
       setPaginaAtual(novaPagina);
     }
   };
+
+  const getPaginasExibicao = () => {
+    const paginas = [];
+    const totalExibir = 2;
+    const inicio = Math.max(1, paginaAtual + 1 - totalExibir);
+    const fim = Math.min(totalPaginas, paginaAtual + 1 + totalExibir);
+
+    if (inicio > 1) {
+      paginas.push(1);
+      if (inicio > 2) paginas.push("...");
+    }
+
+    for (let i = inicio; i <= fim; i++) {
+      paginas.push(i);
+    }
+
+    if (fim < totalPaginas) {
+      if (fim < totalPaginas - 1) paginas.push("...");
+      paginas.push(totalPaginas);
+    }
+
+    return paginas;
+  };
+
+  useEffect(() => {
+    if (termoPesquisa.trim() !== "") {
+      const delay = setTimeout(() => {
+        pesquisarProduto();
+      }, 500);
+      return () => clearTimeout(delay);
+    } else {
+      buscarProdutos(paginaAtual);
+    }
+  }, [
+    paginaAtual,
+    filtroAtivo,
+    termoPesquisa,
+    buscarProdutos,
+    pesquisarProduto,
+  ]);
 
   return (
     <div id="gerenciar-produto">
       <h1 className="titulo">Gerenciar Produto</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar produto:" : "Cadastrar novo produto:"}
+        {modoEdicao ? "Alterar produto" : "Cadastrar novo produto:"}
       </div>
 
       <div className="topo-produto">
@@ -258,7 +254,6 @@ const GerenciarProduto = () => {
           className="btn-verde"
           onClick={() => {
             cancelar();
-            setModoEdicao(false);
             setModalCadastroAberto(true);
           }}
         >
@@ -280,11 +275,13 @@ const GerenciarProduto = () => {
           <button
             className="btn-filtro"
             onClick={() => setFiltroAberto(!filtroAberto)}
+            aria-haspopup="true"
+            aria-expanded={filtroAberto}
           >
             <FaFilter /> Ordenar <span>▼</span>
           </button>
           {filtroAberto && (
-            <div className="filtro-opcoes">
+            <div className="filtro-opcoes" role="menu">
               <p onClick={() => aplicarFiltro("semFiltro")}>
                 • Nome do produto
               </p>
@@ -308,10 +305,10 @@ const GerenciarProduto = () => {
       <table className="tabela-produtos">
         <thead>
           <tr>
-            <th>Nome</th>
+            <th>Nome do Produto</th>
             <th>Valor</th>
             <th>Categoria</th>
-            <th>Qtd. Mínima</th>
+            <th>Quantidade Mínima no Estoque</th>
             <th>Opções</th>
           </tr>
         </thead>
@@ -323,11 +320,15 @@ const GerenciarProduto = () => {
               <td>{produto.categoria || "-"}</td>
               <td>{produto.quantidadeMinimaProduto}</td>
               <td>
-                <FaEdit className="icon" onClick={() => iniciarEdicao(produto)} />
-                <FaTrashAlt
+                <span
                   className="icon"
                   onClick={() => confirmarExclusao(produto.id)}
-                />
+                >
+                  <FaTrashAlt />
+                </span>
+                <span className="icon" onClick={() => iniciarEdicao(produto)}>
+                  <FaEdit />
+                </span>
               </td>
             </tr>
           ))}
@@ -337,30 +338,29 @@ const GerenciarProduto = () => {
       <div className="paginacao">
         <button
           onClick={() => mudarPagina(paginaAtual - 1)}
-          disabled={paginaAtual === 0 || termoPesquisa.trim() !== ""}
+          disabled={paginaAtual === 0}
         >
           «
         </button>
-        {[...Array(totalPaginas)].map((_, i) => (
+
+        {getPaginasExibicao().map((p, i) => (
           <button
             key={i}
-            onClick={() => mudarPagina(i)}
-            disabled={termoPesquisa.trim() !== ""}
-            className={i === paginaAtual ? "pagina-ativa" : ""}
+            className={p === paginaAtual + 1 ? "pagina-ativa" : ""}
+            onClick={() => typeof p === "number" && mudarPagina(p - 1)}
+            disabled={p === "..."}
           >
-            {i + 1}
+            {p}
           </button>
         ))}
+
         <button
           onClick={() => mudarPagina(paginaAtual + 1)}
-          disabled={
-            paginaAtual === totalPaginas - 1 || termoPesquisa.trim() !== ""
-          }
+          disabled={paginaAtual === totalPaginas - 1}
         >
           »
         </button>
       </div>
-
       <Modal
         isOpen={modalConfirmacaoAberta}
         title={modalTitulo}

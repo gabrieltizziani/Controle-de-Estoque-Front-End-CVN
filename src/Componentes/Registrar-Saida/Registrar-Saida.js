@@ -89,27 +89,27 @@ const RegistrarSaida = () => {
   };
 
   const handleCadastrar = async () => {
-    try {
-      const response = await api.post("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/saidas", {
-        data: formatarData(data),
-        nomeProduto,
-        nomeFuncionario,
-        quantidade: parseFloat(quantidade),
-        tipoProduto,
-        motivo,
-      });
+     try {
+       const response = await api.post("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/saidas", {
+         data: formatarData(data),
+         nomeProduto,
+         nomeFuncionario,
+         quantidade: parseFloat(quantidade),
+         tipoProduto,
+         motivo,
+       });
 
-      exibirModal("Sucesso", response.data || "Saída registrada com sucesso!");
-      limparCampos();
-      carregarSaidas(paginaAtual);
-      setModalCadastroAberto(false);
-    } catch (error) {
-      const erroMsg =
-        error.response?.data?.message || "Erro ao registrar saída.";
-      exibirModal("Erro", erroMsg);
-      console.error(error);
-    }
-  };
+       exibirModal("Sucesso", response.data || "Saída registrada com sucesso!");
+       limparCampos();
+       carregarSaidas(paginaAtual);
+       setModalCadastroAberto(false);
+     } catch (error) {
+      const erroMsg = error.response?.data || "Erro ao registrar saída.";
+       exibirModal("Erro", erroMsg);
+       console.error(error);
+     }
+   };
+
 
   const handleEditar = async () => {
     try {
@@ -130,7 +130,7 @@ const RegistrarSaida = () => {
       carregarSaidas(paginaAtual);
       setModalCadastroAberto(false);
     } catch (error) {
-      const erroMsg = error.response?.data?.message || "Erro ao editar saída.";
+      const erroMsg = error.response?.data?.mensagem || "Erro ao editar saída.";
       exibirModal("Erro", erroMsg);
       console.error(error);
     }
@@ -143,7 +143,7 @@ const RegistrarSaida = () => {
     setNomeProduto(saida.nomeProduto);
     setNomeFuncionario(saida.nomeFuncionario);
     setQuantidade(saida.quantidade);
-    setTipoProduto(saida.tipoProduto || ""); // <- Se vazio, seta "" para placeholder
+    setTipoProduto(saida.tipoProduto || "");
     setMotivo(saida.motivo || "");
     setModalCadastroAberto(true);
   };
@@ -164,7 +164,10 @@ const RegistrarSaida = () => {
       exibirModal("Sucesso", "Saída excluída com sucesso!");
       carregarSaidas(paginaAtual);
     } catch (error) {
-      exibirModal("Erro", "Erro ao excluir saída.");
+      const erroMsg =
+        error.response?.data?.mensagem ||
+        "Erro ao excluir saída. Verifique se ela está em uso.";
+      exibirModal("Erro", erroMsg);
       console.error(error);
     } finally {
       setModalConfirmacaoAberto(false);
@@ -186,9 +189,32 @@ const RegistrarSaida = () => {
     }
   };
 
+  const getPaginasExibicao = () => {
+    const paginas = [];
+    const totalExibir = 2;
+    const inicio = Math.max(1, paginaAtual + 1 - totalExibir);
+    const fim = Math.min(totalPaginas, paginaAtual + 1 + totalExibir);
+
+    if (inicio > 1) {
+      paginas.push(1);
+      if (inicio > 2) paginas.push("...");
+    }
+
+    for (let i = inicio; i <= fim; i++) {
+      paginas.push(i);
+    }
+
+    if (fim < totalPaginas) {
+      if (fim < totalPaginas - 1) paginas.push("...");
+      paginas.push(totalPaginas);
+    }
+
+    return paginas;
+  };
+
   return (
     <div id="registrar-saida">
-      <h1 className="titulo-saida">Registrar Saída: </h1>
+      <h1 className="titulo-saida">Registrar Saída</h1>
 
       <p className="sub-tituloSaida">
         {modoEdicao ? "Alterar a saída:" : "Registrar nova saída:"}
@@ -226,7 +252,12 @@ const RegistrarSaida = () => {
               <td>{saida.tipoProduto || "-"}</td>
               <td>{saida.motivo || "-"}</td>
               <td>
-                R${parseFloat(saida.valorTotal).toFixed(2).replace(".", ",")}
+                {saida.valorTotal !== undefined && saida.valorTotal !== null
+                  ? `R$ ${parseFloat(saida.valorTotal).toLocaleString("pt-BR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`
+                  : "-"}
               </td>
               <td>
                 <span className="icon" onClick={() => iniciarEdicao(saida)}>
@@ -251,15 +282,18 @@ const RegistrarSaida = () => {
         >
           «
         </button>
-        {[...Array(totalPaginas)].map((_, i) => (
+
+        {getPaginasExibicao().map((p, i) => (
           <button
             key={i}
-            onClick={() => mudarPagina(i)}
-            className={i === paginaAtual ? "pagina-ativa" : ""}
+            className={p === paginaAtual + 1 ? "pagina-ativa" : ""}
+            onClick={() => typeof p === "number" && mudarPagina(p - 1)}
+            disabled={p === "..."}
           >
-            {i + 1}
+            {p}
           </button>
         ))}
+
         <button
           onClick={() => mudarPagina(paginaAtual + 1)}
           disabled={paginaAtual === totalPaginas - 1}

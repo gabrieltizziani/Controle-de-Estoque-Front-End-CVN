@@ -34,7 +34,9 @@ const RegistrarEntrada = () => {
   useEffect(() => {
     const buscarProdutos = async () => {
       try {
-        const response = await api.get("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?size=1000");
+        const response = await api.get(
+          "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/produtos?size=1000"
+        );
         setProdutos(response.data.content || response.data);
       } catch (error) {
         console.error("Erro ao buscar produtos:", error);
@@ -43,7 +45,9 @@ const RegistrarEntrada = () => {
 
     const buscarFornecedores = async () => {
       try {
-        const response = await api.get("https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/fornecedores?size=1000");
+        const response = await api.get(
+          "https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/fornecedores?size=1000"
+        );
         setFornecedores(response.data.content || response.data);
       } catch (error) {
         console.error("Erro ao buscar fornecedores:", error);
@@ -56,7 +60,9 @@ const RegistrarEntrada = () => {
 
   const carregarEntradas = async (pagina) => {
     try {
-      const response = await api.get(`https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/entradas?page=${pagina}&size=10`);
+      const response = await api.get(
+        `https://controle-de-estoque-cvn-d45c794fd681.herokuapp.com/entradas?page=${pagina}&size=10`
+      );
       setEntradas(response.data.content);
       setTotalPaginas(response.data.page.totalPages);
     } catch (error) {
@@ -121,7 +127,9 @@ const RegistrarEntrada = () => {
       setModalCadastroAberto(false);
     } catch (error) {
       setModalMensagemTitulo("Erro");
-      setModalMensagemTexto(error.response?.data?.message || "Erro ao registrar entrada.");
+      setModalMensagemTexto(
+        error.response?.data?.mensagem || "Erro ao registrar entrada."
+      );
       setModalMensagemAberto(true);
       console.error(error);
     }
@@ -146,7 +154,9 @@ const RegistrarEntrada = () => {
       setModalCadastroAberto(false);
     } catch (error) {
       setModalMensagemTitulo("Erro");
-      setModalMensagemTexto(error.response?.data?.message || "Erro ao editar entrada.");
+      setModalMensagemTexto(
+        error.response?.data?.mensagem || "Erro ao editar entrada."
+      );
       setModalMensagemAberto(true);
       console.error(error);
     }
@@ -166,7 +176,9 @@ const RegistrarEntrada = () => {
       carregarEntradas(paginaAtual);
     } catch (error) {
       setModalMensagemTitulo("Erro");
-      setModalMensagemTexto("Erro ao excluir entrada.");
+      setModalMensagemTexto(
+        error.response?.data?.mensagem || "Erro ao excluir entrada."
+      );
       setModalMensagemAberto(true);
       console.error(error);
     } finally {
@@ -181,12 +193,35 @@ const RegistrarEntrada = () => {
     }
   };
 
+  const getPaginasExibicao = () => {
+    const paginas = [];
+    const totalExibir = 2; 
+    const inicio = Math.max(1, paginaAtual + 1 - totalExibir);
+    const fim = Math.min(totalPaginas, paginaAtual + 1 + totalExibir);
+
+    if (inicio > 1) {
+      paginas.push(1);
+      if (inicio > 2) paginas.push("...");
+    }
+
+    for (let i = inicio; i <= fim; i++) {
+      paginas.push(i);
+    }
+
+    if (fim < totalPaginas) {
+      if (fim < totalPaginas - 1) paginas.push("...");
+      paginas.push(totalPaginas);
+    }
+
+    return paginas;
+  };
+
   return (
     <div id="registrar-entrada">
       <h1 className="titulo">Registrar Entrada</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar entrada: " : "Registrar nova entrada: "}
+        {modoEdicao ? "Alterar entrada" : "Registrar nova entrada: "}
       </div>
 
       <div className="topo-produto">
@@ -217,12 +252,22 @@ const RegistrarEntrada = () => {
               <td>{entrada.quantidade}</td>
               <td>{entrada.tipoProduto || "-"}</td>
               <td>{entrada.notaFiscal || "-"}</td>
-              <td>R${parseFloat(entrada.valorTotal).toFixed(2).replace(".", ",")}</td>
+              <td>
+                {entrada.valorTotal !== undefined && entrada.valorTotal !== null
+                  ? `R$ ${parseFloat(entrada.valorTotal).toLocaleString("pt-BR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`
+                  : "-"}
+              </td>
               <td>
                 <span className="icon" onClick={() => iniciarEdicao(entrada)}>
                   <FaEdit />
                 </span>
-                <span className="icon" onClick={() => confirmarExclusao(entrada.id)}>
+                <span
+                  className="icon"
+                  onClick={() => confirmarExclusao(entrada.id)}
+                >
                   <FaTrashAlt />
                 </span>
               </td>
@@ -232,18 +277,24 @@ const RegistrarEntrada = () => {
       </table>
 
       <div className="paginacao">
-        <button onClick={() => mudarPagina(paginaAtual - 1)} disabled={paginaAtual === 0}>
+        <button
+          onClick={() => mudarPagina(paginaAtual - 1)}
+          disabled={paginaAtual === 0}
+        >
           «
         </button>
-        {[...Array(totalPaginas)].map((_, i) => (
+
+        {getPaginasExibicao().map((p, i) => (
           <button
             key={i}
-            className={i === paginaAtual ? "pagina-ativa" : ""}
-            onClick={() => mudarPagina(i)}
+            className={p === paginaAtual + 1 ? "pagina-ativa" : ""}
+            onClick={() => typeof p === "number" && mudarPagina(p - 1)}
+            disabled={p === "..."}
           >
-            {i + 1}
+            {p}
           </button>
         ))}
+
         <button
           onClick={() => mudarPagina(paginaAtual + 1)}
           disabled={paginaAtual === totalPaginas - 1}

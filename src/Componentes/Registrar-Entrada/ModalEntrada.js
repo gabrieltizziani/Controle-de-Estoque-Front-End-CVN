@@ -30,8 +30,6 @@ const ModalEntrada = ({
   const [erros, setErros] = useState({});
   const [abrirModalProduto, setAbrirModalProduto] = useState(false);
   const [abrirModalFornecedor, setAbrirModalFornecedor] = useState(false);
-
-  // listas locais
   const [listaProdutos, setListaProdutos] = useState(produtos || []);
   const [listaFornecedores, setListaFornecedores] = useState(
     fornecedores || []
@@ -40,20 +38,17 @@ const ModalEntrada = ({
   useEffect(() => setListaProdutos(produtos), [produtos]);
   useEffect(() => setListaFornecedores(fornecedores), [fornecedores]);
 
-  // 👉 Define a data atual apenas ao abrir o modal e somente se não for edição
   useEffect(() => {
     if (isOpen && !modoEdicao && !dataEntrada) {
       setDataEntrada(new Date().toISOString().split("T")[0]);
     }
   }, [isOpen, modoEdicao, dataEntrada, setDataEntrada]);
 
-  // estados temporários do produto
   const [novoNomeProduto, setNovoNomeProduto] = useState("");
   const [categoria, setCategoria] = useState("");
   const [valor, setValor] = useState("");
   const [quantidadeMinimaProduto, setQuantidadeMinimaProduto] = useState("");
 
-  // estados temporários do fornecedor
   const [novoNomeFornecedor, setNovoNomeFornecedor] = useState("");
   const [novoCnpj, setNovoCnpj] = useState("");
   const [novoTelefone, setNovoTelefone] = useState("");
@@ -67,7 +62,6 @@ const ModalEntrada = ({
     }
   }, [isOpen]);
 
-  // --- Validação ---
   const validarCampos = () => {
     const novosErros = {};
     if (!dataEntrada) novosErros.dataEntrada = "Data é obrigatória.";
@@ -93,7 +87,6 @@ const ModalEntrada = ({
     onSubmit();
   };
 
-  // --- Funções auxiliares ---
   const resetProduto = () => {
     setNovoNomeProduto("");
     setCategoria("");
@@ -108,7 +101,6 @@ const ModalEntrada = ({
     setNovoGmail("");
   };
 
-  // 🚀 cadastrar produto
   const cadastrarProduto = async () => {
     try {
       const response = await api.post("/produtos", {
@@ -135,7 +127,6 @@ const ModalEntrada = ({
     }
   };
 
-  // 🚀 cadastrar fornecedor
   const cadastrarFornecedor = async () => {
     try {
       const response = await api.post("/fornecedores", {
@@ -162,7 +153,6 @@ const ModalEntrada = ({
 
   if (!isOpen) return null;
 
-  // --- Opções para react-select ---
   const optionsProdutos = listaProdutos.map((p) => ({
     value: p.nomeProduto,
     label: p.nomeProduto,
@@ -186,18 +176,16 @@ const ModalEntrada = ({
       <div className="modal-entrada">
         <h2>{modoEdicao ? "Editar Entrada" : "Registrar Entrada"}</h2>
 
-        {/* Data */}
         <label>Data de Entrada: *</label>
         <input
           type="date"
           value={dataEntrada}
           onChange={(e) => setDataEntrada(e.target.value)}
-          max={new Date().toISOString().split("T")[0]} // impede datas futuras
+          max={new Date().toISOString().split("T")[0]}
         />
 
         {erros.dataEntrada && <p className="erro">{erros.dataEntrada}</p>}
 
-        {/* Produto */}
         <label>Produto: *</label>
         <Select
           options={optionsProdutos}
@@ -221,7 +209,6 @@ const ModalEntrada = ({
         />
         {erros.nomeProduto && <p className="erro">{erros.nomeProduto}</p>}
 
-        {/* Fornecedor */}
         <label>Fornecedor: *</label>
         <Select
           options={optionsFornecedores}
@@ -247,7 +234,6 @@ const ModalEntrada = ({
         />
         {erros.nomeFornecedor && <p className="erro">{erros.nomeFornecedor}</p>}
 
-        {/* Quantidade */}
         <label>Quantidade: *</label>
         <input
           type="number"
@@ -282,7 +268,6 @@ const ModalEntrada = ({
 
         <span className="info-obrigatorio">* Campos obrigatórios</span>
 
-        {/* Botões */}
         <div className="modal-botoes">
           <button className="btn-verde" onClick={handleSubmit}>
             {modoEdicao ? "Salvar" : "Cadastrar"}
@@ -293,7 +278,6 @@ const ModalEntrada = ({
         </div>
       </div>
 
-      {/* Modal Produto */}
       {abrirModalProduto && (
         <ModalProduto
           isOpen={abrirModalProduto}
@@ -311,7 +295,6 @@ const ModalEntrada = ({
         />
       )}
 
-      {/* Modal Fornecedor */}
       {abrirModalFornecedor && (
         <ModalFornecedor
           isOpen={abrirModalFornecedor}

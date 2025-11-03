@@ -8,9 +8,9 @@ const Relatorio = () => {
   const [tipoRelatorio, setTipoRelatorio] = useState("entrada");
   const [nomeFiltro, setNomeFiltro] = useState("");
   const [linhas, setLinhas] = useState([]);
-  const [valorTotalFinal, setValorTotalFinal] = useState(0);
   const [erro, setErro] = useState(null);
-
+  const [valorTotalEntrada, setValorTotalEntrada] = useState(0);
+  const [valorTotalSaida, setValorTotalSaida] = useState(0);
   const [fornecedores, setFornecedores] = useState([]);
   const [funcionarios, setFuncionarios] = useState([]);
 
@@ -36,10 +36,15 @@ const Relatorio = () => {
     return `${day}-${month}-${year}`;
   };
 
-  const gerarRelatorio = async () => {
-    setErro(null); // limpa erro antigo
+  const formatDateForDisplay = (isoDateStr) => {
+    if (!isoDateStr) return "";
+    const [year, month, day] = isoDateStr.split("-");
+    return `${day}-${month}-${year}`;
+  };
 
-    // Validação de campos
+  const gerarRelatorio = async () => {
+    setErro(null);
+
     if (!dataInicial || !dataFinal) {
       setErro("Por favor, preencha as datas inicial e final.");
       return;
@@ -59,25 +64,26 @@ const Relatorio = () => {
           nomeFiltro.trim() === "" ? null : nomeFiltro.trim(),
       });
 
-      setLinhas(response.data.linhas);
-      setValorTotalFinal(response.data.valorTotalFinal);
+      setLinhas(response.data.linhas || []);
+
+      if (tipoRelatorio === "entrada") {
+        setValorTotalEntrada(response.data.valorTotalFinal || 0);
+        setValorTotalSaida(0); 
+      } else {
+        setValorTotalSaida(response.data.valorTotalFinal || 0);
+        setValorTotalEntrada(0);
+      }
     } catch (err) {
       console.error("Erro ao gerar relatório:", err);
 
-      if (err.response && err.response.data && err.response.data.mensagem) {
+      if (err.response?.data?.mensagem) {
         setErro(err.response.data.mensagem);
-      } else if (err.response && err.response.data) {
+      } else if (err.response?.data) {
         setErro(JSON.stringify(err.response.data));
       } else {
         setErro("Erro ao gerar relatório. Tente novamente.");
       }
     }
-  };
-
-  const formatDateForDisplay = (isoDateStr) => {
-    if (!isoDateStr) return "";
-    const [year, month, day] = isoDateStr.split("-");
-    return `${day}-${month}-${year}`;
   };
 
   return (
@@ -109,7 +115,10 @@ const Relatorio = () => {
             value={tipoRelatorio}
             onChange={(e) => {
               setTipoRelatorio(e.target.value);
-              setNomeFiltro(""); // limpa ao trocar tipo
+              setNomeFiltro("");
+              setLinhas([]); 
+              setValorTotalEntrada(0);
+              setValorTotalSaida(0);
             }}
           >
             <option value="entrada">Entrada</option>
@@ -189,12 +198,24 @@ const Relatorio = () => {
               ))}
             </tbody>
           </table>
-          <h3>
-            Valor Total Final: R${" "}
-            {Number(valorTotalFinal).toLocaleString("pt-BR", {
-              minimumFractionDigits: 2,
-            })}
-          </h3>
+
+          {tipoRelatorio === "entrada" && (
+            <h3 className="total-relatorio">
+              Valor Total de Entradas: R${" "}
+              {Number(valorTotalEntrada).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+              })}
+            </h3>
+          )}
+
+          {tipoRelatorio === "saida" && (
+            <h3 className="total-relatorio">
+              Valor Total de Saídas: R${" "}
+              {Number(valorTotalSaida).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+              })}
+            </h3>
+          )}
         </div>
       )}
     </div>

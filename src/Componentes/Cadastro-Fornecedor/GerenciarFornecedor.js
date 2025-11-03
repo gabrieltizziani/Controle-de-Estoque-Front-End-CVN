@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback} from "react";
 import "./GerenciarFornecedor.css";
-import { FaTrashAlt, FaEdit } from "react-icons/fa"; // 🔹 Removido o FaSearch
+import { FaTrashAlt, FaEdit } from "react-icons/fa";
 import api from "../Login/axiosInstance";
 import ModalFornecedor from "./ModalFornecedor";
 import Modal from "../Modal/Modal";
@@ -36,28 +36,24 @@ const GerenciarFornecedor = () => {
     setModalExclusaoAberto(true);
   };
 
-  const carregarFornecedores = async (pag) => {
+    const pesquisarFornecedor = useCallback(async () => {
     try {
-      const r = await api.get(`/fornecedores?page=${pag}&size=10&sort=nomeFornecedor`);
-      setFornecedores(r.data.content);
-      setTotalPaginas(r.data.page.totalPages);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  // ✅ Função memoizada para evitar warnings e loops
-  const pesquisarFornecedor = useCallback(async () => {
-    try {
-      const r = await api.get(`/fornecedores/pesquisar?nomeFornecedor=${termoPesquisa}`);
+      const r = await api.get(
+        `/fornecedores/pesquisar?nomeFornecedor=${termoPesquisa}`
+      );
       setFornecedores(r.data);
       setTotalPaginas(1);
       setPaginaAtual(0);
     } catch (e) {
+      const mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Nenhum fornecedor encontrado.";
+      exibirModal("Erro", mensagem);
       console.error(e);
     }
   }, [termoPesquisa]);
-
+  
   useEffect(() => {
     carregarFornecedores(paginaAtual);
   }, [paginaAtual]);
@@ -70,6 +66,18 @@ const GerenciarFornecedor = () => {
     }, 500);
     return () => clearTimeout(delay);
   }, [termoPesquisa, paginaAtual, pesquisarFornecedor]);
+
+  const carregarFornecedores = async (pag) => {
+    try {
+      const r = await api.get(
+        `/fornecedores?page=${pag}&size=10&sort=nomeFornecedor`
+      );
+      setFornecedores(r.data.content);
+      setTotalPaginas(r.data.page.totalPages);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const handleSalvar = async () => {
     try {
@@ -94,7 +102,11 @@ const GerenciarFornecedor = () => {
       fecharCadastro();
       carregarFornecedores(paginaAtual);
     } catch (e) {
-      exibirModal("Erro", "Falha ao salvar.");
+      const mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Falha ao salvar fornecedor. Verifique os dados e tente novamente.";
+      exibirModal("Erro", mensagem);
       console.error(e);
     }
   };
@@ -105,7 +117,20 @@ const GerenciarFornecedor = () => {
       exibirModal("Sucesso", "Fornecedor excluído com sucesso!");
       carregarFornecedores(paginaAtual);
     } catch (e) {
-      exibirModal("Erro", "Erro ao excluir.");
+      let mensagem =
+        e.response?.data?.mensagem ||
+        e.response?.data?.message ||
+        "Erro ao excluir fornecedor.";
+
+      if (
+        mensagem.includes("integridade") ||
+        mensagem.includes("constraint") ||
+        mensagem.includes("foreign")
+      ) {
+        mensagem = "Erro ao excluir fornecedor. Verifique se ele está em uso.";
+      }
+
+      exibirModal("Erro", mensagem);
       console.error(e);
     } finally {
       setModalExclusaoAberto(false);
@@ -138,7 +163,7 @@ const GerenciarFornecedor = () => {
       <h1 className="titulo">Gerenciar Fornecedor</h1>
 
       <div className="sub-titulo">
-        {modoEdicao ? "Alterar fornecedor: " : "Cadastrar novo fornecedor:"}
+        {modoEdicao ? "Alterar fornecedor" : "Cadastrar novo fornecedor:"}
       </div>
       <button
         className="btn-verde"

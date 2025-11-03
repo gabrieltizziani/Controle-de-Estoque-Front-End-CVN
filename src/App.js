@@ -21,15 +21,13 @@ const AppContent = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Callback para token expirado
   useEffect(() => {
     setOnTokenExpired(() => {
-      setToken(null);           // dispara logout
-      setSessionExpired(true);  // exibe alerta
+      setToken(null);          
+      setSessionExpired(true);  
     });
   }, []);
 
-  // Atualiza token e redirecionamento
   useEffect(() => {
     if (token) {
       localStorage.setItem("token", token);
@@ -56,7 +54,6 @@ const AppContent = () => {
       {showSidebar && <Sidebar onLogout={handleLogout} />}
 
       <div style={{ marginLeft: showSidebar ? "260px" : 0, flex: 1 }}>
-        {/* Alerta de sessão expirada */}
         {sessionExpired && (
           <div style={{
             backgroundColor: '#f44336',
@@ -71,8 +68,6 @@ const AppContent = () => {
 
         <Routes>
           <Route path="/login" element={<Login onLoginSuccess={handleLoginSuccess} />} />
-
-          {/* Rotas protegidas */}
           <Route path="/" element={<PrivateRoute><PaginaInicial /></PrivateRoute>} />
           <Route path="/gerenciar-produto" element={<PrivateRoute><GerenciarProdutos /></PrivateRoute>} />
           <Route path="/gerenciar-funcionario" element={<PrivateRoute><GerenciarFuncionario /></PrivateRoute>} />
@@ -82,8 +77,6 @@ const AppContent = () => {
           <Route path="/registrar-entrada" element={<PrivateRoute><RegistrarEntrada /></PrivateRoute>} />
           <Route path="/registrar-saida" element={<PrivateRoute><RegistrarSaida /></PrivateRoute>} />
           <Route path="/relatorio" element={<PrivateRoute><Relatorio /></PrivateRoute>} />
-
-          {/* Rota curinga */}
           <Route path="*" element={token ? <Navigate to="/" /> : <Navigate to="/login" />} />
         </Routes>
       </div>

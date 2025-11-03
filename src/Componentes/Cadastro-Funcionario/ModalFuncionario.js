@@ -16,7 +16,6 @@ const ModalFuncionario = ({
 }) => {
   const [erros, setErros] = useState({});
 
-  // Limpa erros e campos ao fechar a modal (se não for edição)
   useEffect(() => {
     if (!isOpen) {
       setErros({});

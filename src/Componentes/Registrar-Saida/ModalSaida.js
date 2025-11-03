@@ -31,29 +31,22 @@ const ModalSaida = ({
   const [abrirModalProduto, setAbrirModalProduto] = useState(false);
   const [abrirModalFuncionario, setAbrirModalFuncionario] = useState(false);
 
-  // listas locais
   const [listaProdutos, setListaProdutos] = useState(produtos || []);
-  const [listaFuncionarios, setListaFuncionarios] = useState(
-    funcionarios || []
-  );
+  const [listaFuncionarios, setListaFuncionarios] = useState(funcionarios || []);
 
   useEffect(() => setListaProdutos(produtos), [produtos]);
   useEffect(() => setListaFuncionarios(funcionarios), [funcionarios]);
 
-  // 👉 Define a data atual ao abrir o modal, caso não tenha sido informada
   useEffect(() => {
-    if (isOpen && !data) {
+    if (isOpen && !modoEdicao && !data) {
       setData(new Date().toISOString().split("T")[0]);
     }
-  }, [isOpen, data, setData]);
+  }, [isOpen, modoEdicao, data, setData]);
 
-  // estados temporários do produto
   const [novoNomeProduto, setNovoNomeProduto] = useState("");
   const [categoria, setCategoria] = useState("");
   const [valor, setValor] = useState("");
   const [quantidadeMinimaProduto, setQuantidadeMinimaProduto] = useState("");
-
-  // estados temporários do funcionário
   const [novoNomeFuncionario, setNovoNomeFuncionario] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cargo, setCargo] = useState("");
@@ -66,7 +59,6 @@ const ModalSaida = ({
     }
   }, [isOpen]);
 
-  // --- Validação ---
   const validarCampos = () => {
     const novosErros = {};
     if (!data) novosErros.data = "Data é obrigatória.";
@@ -92,7 +84,6 @@ const ModalSaida = ({
     onSubmit();
   };
 
-  // --- Funções auxiliares ---
   const resetProduto = () => {
     setNovoNomeProduto("");
     setCategoria("");
@@ -106,7 +97,6 @@ const ModalSaida = ({
     setCargo("");
   };
 
-  // 🚀 cadastrar produto
   const cadastrarProduto = async () => {
     try {
       const response = await api.post("/produtos", {
@@ -133,7 +123,6 @@ const ModalSaida = ({
     }
   };
 
-  // 🚀 cadastrar funcionário
   const cadastrarFuncionario = async () => {
     try {
       const response = await api.post("/funcionarios", {
@@ -159,7 +148,6 @@ const ModalSaida = ({
 
   if (!isOpen) return null;
 
-  // --- Opções para react-select ---
   const optionsProdutos = listaProdutos.map((p) => ({
     value: p.nomeProduto,
     label: p.nomeProduto,
@@ -183,23 +171,19 @@ const ModalSaida = ({
       <div className="modal-saida">
         <h2>{modoEdicao ? "Editar Saída" : "Registrar Saída"}</h2>
 
-        {/* Data */}
         <label>Data de Saída: *</label>
         <input
           type="date"
           value={data}
           onChange={(e) => setData(e.target.value)}
-          max={new Date().toISOString().split("T")[0]} // <- Limita datas futuras
+          max={new Date().toISOString().split("T")[0]}
         />
         {erros.data && <p className="erro">{erros.data}</p>}
 
-        {/* Produto */}
         <label>Produto: *</label>
         <Select
           options={optionsProdutos}
-          value={
-            nomeProduto ? { value: nomeProduto, label: nomeProduto } : null
-          }
+          value={nomeProduto ? { value: nomeProduto, label: nomeProduto } : null}
           onChange={(option) => {
             if (!option) {
               setNomeProduto("");
@@ -217,7 +201,6 @@ const ModalSaida = ({
         />
         {erros.nomeProduto && <p className="erro">{erros.nomeProduto}</p>}
 
-        {/* Funcionário */}
         <label>Funcionário: *</label>
         <Select
           options={optionsFuncionarios}
@@ -241,11 +224,8 @@ const ModalSaida = ({
           isClearable
           placeholder="Digite ou selecione um funcionário"
         />
-        {erros.nomeFuncionario && (
-          <p className="erro">{erros.nomeFuncionario}</p>
-        )}
+        {erros.nomeFuncionario && <p className="erro">{erros.nomeFuncionario}</p>}
 
-        {/* Quantidade */}
         <label>Quantidade: *</label>
         <input
           type="number"
@@ -256,21 +236,22 @@ const ModalSaida = ({
         />
         {erros.quantidade && <p className="erro">{erros.quantidade}</p>}
 
-        {/* Tipo e Motivo */}
         <label>Tipo do produto:</label>
         <select
           className="select-tipo"
-          value={tipoProduto || ""} // <- garante que vazio seja reconhecido
+          value={tipoProduto}
           onChange={(e) => setTipoProduto(e.target.value)}
         >
-          <option value="">Selecione o tipo do produto</option>
+          <option value="" disabled hidden>
+            Selecione o tipo do produto
+          </option>
           <option value="Dúzia(s)">Dúzia(s)</option>
           <option value="Jogo(s)">Jogo(s)</option>
           <option value="Metro(s)">Metro(s)</option>
           <option value="Unidade(s)">Unidade(s)</option>
         </select>
 
-        <label>Motivo (opcional):</label>
+        <label>Motivo: </label>
         <input
           type="text"
           value={motivo}
@@ -279,7 +260,6 @@ const ModalSaida = ({
 
         <span className="info-obrigatorio">* Campos obrigatórios</span>
 
-        {/* Botões */}
         <div className="modal-botoes">
           <button className="btn-verde" onClick={handleSubmit}>
             {modoEdicao ? "Salvar" : "Cadastrar"}
@@ -290,7 +270,6 @@ const ModalSaida = ({
         </div>
       </div>
 
-      {/* Modal Produto */}
       {abrirModalProduto && (
         <ModalProduto
           isOpen={abrirModalProduto}
@@ -308,7 +287,6 @@ const ModalSaida = ({
         />
       )}
 
-      {/* Modal Funcionário */}
       {abrirModalFuncionario && (
         <ModalFuncionario
           isOpen={abrirModalFuncionario}

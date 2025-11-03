@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import './Login.css';
 import api, { setAuthToken } from './axiosInstance';
-import { FaUser, FaLock } from 'react-icons/fa'; // Ícones
-
-
+import { FaUser, FaLock } from 'react-icons/fa'; 
 
 const Login = ({ onLoginSuccess }) => {
   const [login, setLogin] = useState('');
@@ -17,9 +15,9 @@ const handleSubmit = async (e) => {
     const token = response.data.token;
 
     if (token) {
-      localStorage.setItem('token', token); // salva localmente
-      setAuthToken(token);                  // atualiza axios
-      onLoginSuccess(token);                // callback para o app
+      localStorage.setItem('token', token); 
+      setAuthToken(token);                  
+      onLoginSuccess(token);                
     } else {
       setErro('Resposta inválida: token não encontrado.');
     }
